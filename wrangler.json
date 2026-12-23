@@ -1,0 +1,27 @@
+{
+  "name": "rules-review-page",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rules-review-page-db",
+      "database_id": "265ec889-d64f-4a4a-84d7-b645ef5e8c58",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ADMIN_PUBLIC_KEY": "nIgKlMUvwnQXP//V4VMZ/WwjQ9rZmCarZws+CwjMHyo=",
+    "SITE_DISABLED": "0"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "rules-review-page.accrepo.com",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false
+}

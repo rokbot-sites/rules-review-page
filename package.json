@@ -1,0 +1,7 @@
+{
+  "name": "rules-review-page",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node --check worker/index.js && node --check worker/page.js" }
+}
