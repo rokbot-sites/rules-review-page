@@ -11,7 +11,7 @@
     }
   ],
   "vars": {
-    "ADMIN_PUBLIC_KEY": "nIgKlMUvwnQXP//V4VMZ/WwjQ9rZmCarZws+CwjMHyo=",
+    "ADMIN_PUBLIC_KEY": "nIgKlMUvwnQXP/ /V4VMZ/WwjQ9rZmCarZws+CwjMHyo=",
     "SITE_DISABLED": "0"
   },
   "observability": {
