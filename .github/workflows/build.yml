@@ -1,0 +1,78 @@
+# 由 rokbot-mcp-site 服务端统一管理，每次发布都会覆盖整个 .github/ 目录，改了也不会生效。
+# 只编译、打包，不发布：这里没有任何 Secrets，发布由服务端完成。
+name: Build
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER: npx --yes wrangler@4
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v5
+
+      # 仓库刚建好时（初始提交）还没有 wrangler.json：什么都不做，直接成功
+      - name: Check project
+        id: check
+        run: |
+          if [ -f wrangler.json ] || [ -f wrangler.jsonc ]; then echo "build=1" >> "$GITHUB_OUTPUT"
+          else echo "No wrangler.json yet (initial commit), nothing to build"; fi
+
+      - uses: actions/setup-node@v5
+        if: steps.check.outputs.build == '1'
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        if: steps.check.outputs.build == '1'
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f package.json ]; then npm install
+          fi
+
+      - name: Build
+        if: steps.check.outputs.build == '1'
+        run: |
+          if [ -f open-next.config.ts ]; then
+            $WRANGLER types --env-interface CloudflareEnv cloudflare-env.d.ts
+            npx opennextjs-cloudflare build
+          elif [ -f package.json ] && jq -e '.scripts.build' package.json >/dev/null; then
+            npm run build
+          else
+            echo "No build step"
+          fi
+
+      # 只打包 Worker，不连 Cloudflare
+      - name: Bundle worker
+        if: steps.check.outputs.build == '1'
+        run: |
+          if jq -e '.main' wrangler.json >/dev/null 2>&1; then
+            $WRANGLER deploy --dry-run --outdir .deploy/worker
+          else
+            echo "No worker script (assets only)"
+          fi
+
+      - name: Pack artifact
+        if: steps.check.outputs.build == '1'
+        run: node .github/site/pack.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.build == '1'
+        with:
+          name: deploy
+          path: _artifact/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
